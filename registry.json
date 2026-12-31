@@ -1,0 +1,18 @@
+{
+  "plugins": [
+    {
+      "id": "ha_bridge",
+      "name": "Home Assistant Bridge (HA API)",
+      "version": "1.1.1",
+      "desc": "HA entitások teljes attribútumaival (weather, termosztát, fényerő, redőny stb.) és kétirányú vezérléssel",
+      "url": "https://raw.githubusercontent.com/karolyia79/wii-home-plugins/main/plugins/ha_bridge.lua"
+    },
+    {
+      "id": "wii_api_bridge",
+      "name": "Wii-Home API & Peer Bridge",
+      "version": "1.1.1",
+      "desc": "Saját REST API (HA vagy másik Wii-Home felé) + távoli Wii-Home entitások (attribútumokkal és parancsokkal)",
+      "url": "https://raw.githubusercontent.com/karolyia79/wii-home-plugins/main/plugins/wii_api_bridge.lua"
+    }
+  ]
+}
