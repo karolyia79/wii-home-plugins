@@ -3,9 +3,16 @@
     {
       "id": "ha_bridge",
       "name": "Home Assistant Bridge (HA API)",
-      "version": "1.1.1",
-      "desc": "HA entitások teljes attribútumaival (weather, termosztát, fényerő, redőny stb.) és kétirányú vezérléssel",
+      "version": "1.2.0",
+      "desc": "HA entitások teljes attribútumaival (weather, termosztát, fényerő, redőny stb.), kétirányú vezérléssel és bridge állapot-szenzorral",
       "url": "https://raw.githubusercontent.com/karolyia79/wii-home-plugins/main/plugins/ha_bridge.lua"
+    },
+    {
+      "id": "weather_openmeteo",
+      "name": "Open-Meteo Weather",
+      "version": "1.0.0",
+      "desc": "Ingyenes Open-Meteo időjárás-szenzorok (hőmérséklet, páratartalom, szél) API-kulcs nélkül",
+      "url": "https://raw.githubusercontent.com/karolyia79/wii-home-plugins/main/plugins/weather_openmeteo.lua"
     },
     {
       "id": "wii_api_bridge",

@@ -1,8 +1,8 @@
 -- @name: Home Assistant Bridge (HA API)
--- @version: 1.1.1
+-- @version: 1.2.0
 -- @update_url: https://raw.githubusercontent.com/karolyia79/wii-home-plugins/main/plugins/ha_bridge.lua
 -- @config_panel: ha_bridge
--- @desc: HA entitások teljes attribútumaival (weather, termosztát, fényerő, redőny stb.) és kétirányú vezérléssel
+-- @desc: HA entitások teljes attribútumaival (weather, termosztát, fényerő, redőny stb.), kétirányú vezérléssel és bridge állapot-szenzorral
 
 local CONF_PATH = "config/ha_bridge.conf"
 local DEV_ID = "dev_ha_bridge"
@@ -237,7 +237,26 @@ if #cfg.entities > 0 and (cfg.url == "" or cfg.token == "") then
 end
 
 if #cfg.entities > 0 then
-    register_device(DEV_ID, "Home Assistant Szerver", "HA REST API Bridge", cfg.area)
+    local STATUS_ENT = "ha_bridge_status"
+local bridge_stats = {
+    online = false,
+    synced = 0,
+    last_ok = "never",
+    last_err = ""
+}
+
+local function publish_bridge_status()
+    local state = bridge_stats.online and "online" or "offline"
+    local attrs = {
+        entities_synced = bridge_stats.synced,
+        last_ok = bridge_stats.last_ok,
+        last_error = bridge_stats.last_err
+    }
+    set_state(STATUS_ENT, state, DEV_ID, "HA Bridge Állapot", attrs)
+end
+
+register_device(DEV_ID, "Home Assistant Szerver", "HA REST API Bridge", cfg.area)
+    publish_bridge_status()
     for _, e in ipairs(cfg.entities) do
         local init_val = is_toggle_domain(e.id) and "off" or "--"
         set_state(e.id, init_val, DEV_ID, e.name)
@@ -286,6 +305,11 @@ on_event("on_tick", function(now_str)
 end)
 
 on_event("on_http", function(req_id, status_str, body)
+    if req_id and req_id:match("^ha_poll:") and status_str and not status_str:match("^200") then
+        bridge_stats.online = false
+        bridge_stats.last_err = tostring(status_str)
+        publish_bridge_status()
+    end
     if req_id:sub(1, 8) == "ha_poll:" then
         local eid = req_id:sub(9)
         local entry = cfg.by_id[eid]
@@ -302,6 +326,11 @@ on_event("on_http", function(req_id, status_str, body)
                     val = st .. " " .. attrs.unit_of_measurement
                 end
                 set_state(eid, val, DEV_ID, entry.name)
+                bridge_stats.online = true
+                bridge_stats.synced = bridge_stats.synced + 1
+                bridge_stats.last_ok = os.date("%Y-%m-%d %H:%M:%S")
+                bridge_stats.last_err = ""
+                publish_bridge_status()
             end
 
             if set_attr then
